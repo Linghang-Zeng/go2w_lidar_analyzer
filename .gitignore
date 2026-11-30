@@ -1,0 +1,17 @@
+# ros编译产物,仅保留src
+build/
+install/
+log/
+
+# 大文件数据
+*.pcd
+*.vgh
+*.db3
+*.mcap
+
+# 系统与编辑器文件
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc
