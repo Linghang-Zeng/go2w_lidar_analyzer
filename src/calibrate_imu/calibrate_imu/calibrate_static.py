@@ -23,7 +23,7 @@ class CalibImu(Node):
         super().__init__('calibrate_static')
 
         self.declare_parameter('duration', 10)  # 收集时间，保底5秒
-        self.declare_parameter('ang', 17.833)  # 夹角
+        self.declare_parameter('ang', 162.167)  # 夹角
 
         self.duration = self.get_parameter('duration').value
         self.ang = self.get_parameter('ang').value
@@ -77,9 +77,9 @@ class CalibImu(Node):
         # self.acc_bias_x.append(acc_z*math.sin(self.ang) - acc_x*math.cos(self.ang))
         # self.acc_bias_z.append(-1 * acc_z / math.cos(self.ang))
 
-        self.ang_bias_x.append(gyro_x*math.cos(self.ang) - gyro_z*math.sin(self.ang))
+        self.ang_bias_x.append(gyro_x*math.cos(self.ang) + gyro_z*math.sin(self.ang))
         self.ang_bias_y.append(gyro_y)
-        self.ang_bias_z.append(gyro_x*math.sin(self.ang) + gyro_z*math.cos(self.ang))        
+        self.ang_bias_z.append(-gyro_x*math.sin(self.ang) + gyro_z*math.cos(self.ang))        
         # self.ang_bias_x.append(gyro_z*math.sin(self.ang) - gyro_x*math.cos(self.ang))
         # self.ang_bias_z.append(-1 * gyro_z / math.cos(self.ang))
 
@@ -101,7 +101,7 @@ class CalibImu(Node):
         calib = {}
         calib['bias_acc_x'] = sum(self.acc_bias_x) / self.count
         calib['bias_acc_y'] = sum(self.acc_bias_y) / self.count
-        calib['bias_acc_z'] = sum(self.acc_bias_z) / self.count
+        calib['bias_acc_z'] = sum(self.acc_bias_z) / self.count + 10.30
         calib['bias_ang_x'] = sum(self.ang_bias_x) / self.count
         calib['bias_ang_y'] = sum(self.ang_bias_y) / self.count
         calib['bias_ang_z'] = sum(self.ang_bias_z) / self.count
