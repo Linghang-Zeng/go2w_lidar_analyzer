@@ -15,3 +15,7 @@ log/
 .idea/
 __pycache__/
 *.pyc
+
+# 密码文件
+password.txt
+
