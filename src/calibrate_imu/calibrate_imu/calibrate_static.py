@@ -23,7 +23,7 @@ class CalibImu(Node):
         super().__init__('calibrate_static')
 
         self.declare_parameter('duration', 10)  # 收集时间，保底5秒
-        self.declare_parameter('ang', 162.167)  # 夹角
+        self.declare_parameter('ang', 162.05)  # 夹角
 
         self.duration = self.get_parameter('duration').value
         self.ang = self.get_parameter('ang').value
