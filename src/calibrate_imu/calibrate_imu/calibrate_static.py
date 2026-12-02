@@ -2,7 +2,7 @@
 静态标定
 适合分析录包数据
 body系：+x前，+y左，+z上
-原始imu系的朝向：body绕y约17.833度
+原始imu系的朝向：body绕y约162.05度
 """
 
 import rclpy
@@ -74,14 +74,10 @@ class CalibImu(Node):
         self.acc_bias_x.append(acc_x*math.cos(self.ang) + acc_z*math.sin(self.ang))
         self.acc_bias_y.append(acc_y)
         self.acc_bias_z.append(-acc_x*math.sin(self.ang) + acc_z*math.cos(self.ang))
-        # self.acc_bias_x.append(acc_z*math.sin(self.ang) - acc_x*math.cos(self.ang))
-        # self.acc_bias_z.append(-1 * acc_z / math.cos(self.ang))
 
         self.ang_bias_x.append(gyro_x*math.cos(self.ang) + gyro_z*math.sin(self.ang))
         self.ang_bias_y.append(gyro_y)
-        self.ang_bias_z.append(-gyro_x*math.sin(self.ang) + gyro_z*math.cos(self.ang))        
-        # self.ang_bias_x.append(gyro_z*math.sin(self.ang) - gyro_x*math.cos(self.ang))
-        # self.ang_bias_z.append(-1 * gyro_z / math.cos(self.ang))
+        self.ang_bias_z.append(-gyro_x*math.sin(self.ang) + gyro_z*math.cos(self.ang))
 
         self.count += 1
 
