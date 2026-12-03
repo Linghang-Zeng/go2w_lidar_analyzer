@@ -2,12 +2,12 @@
 动态标定
 适合实机分析数据
 body系：+x前，+y左，+z上
-原始imu系的朝向：body绕y约162.05度
+原始imu系的朝向：body绕y约163.121809度
 
 状态机：
 未开始      NOT_STARTED                 0s                state:-1
 静态过渡     STATIC_TRANSITION           2s                state:0
-静态标定     STATIC_CALIB                10s               state:1
+静态标定     STATIC_CALIB                12s               state:1
 停车过渡     PARKING_TRANSITION          2s                state:2
 左旋转过渡   LEFT_ROTATION_TRANSITION     2s   0.8rad/s     state:3
 左旋转测定   LEFT_ROTATION_MEASUREMENT    12s  0.8rad/s     state:4
@@ -29,22 +29,22 @@ from rclpy.duration import Duration
 import os
 import yaml
 from geometry_msgs.msg import TwistStamped
-from unitree_api.msg import Request
+from unitree_api.msg import Request  # 导入宇树go2w的运动api
 import json
 
 
-API_MOVE = 1008
-API_STOP = 1003
+API_STOP = 1003  # 停车api_id
+API_MOVE = 1008  # 运动api_id
 
 class CalibImu(Node):
     def __init__(self):
         super().__init__('calibrate_sport')
 
-        self.declare_parameter('static_duration', 10)  # 静态标定时间，默认10秒
+        self.declare_parameter('static_duration', 12)  # 静态标定时间，默认12秒
         self.declare_parameter('rotation_duration', 12)  # 旋转标定时间，默认12秒
         self.declare_parameter('transition_duration', 2)  # 过渡时间，默认2秒
         self.declare_parameter('rotation_speed', 0.8)  # 旋转角速度，默认0.8rad/s
-        self.declare_parameter('ang', 162.05)  # 夹角
+        self.declare_parameter('ang', 163.121809)  # 雷达绕y的安装角
         self.declare_parameter('acc_norm', 10.302)  # 加速度模长，默认10.302m/s^2
 
         self.static_duration = self.get_parameter('static_duration').value
@@ -86,7 +86,7 @@ class CalibImu(Node):
 
     def next_state(self, now_time):
         self.state += 1
-        self.state_start_time = now_time
+        self.state_start_time = now_time  # 更新当前状态的开始时间
 
     def tick(self):
         """定时器回调函数，根据当前状态执行相应操作"""
@@ -188,9 +188,9 @@ class CalibImu(Node):
         now_time = self.get_clock().now().nanoseconds / 1e9
 
         if self.state == -1:
-            self.start_time = now_time
-            self.state_start_time = now_time
-            self.next_state(now_time)
+            self.start_time = now_time  # 记下整个程序开始运行的时间
+            self.state_start_time = now_time  # 更新当前状态的开始时间
+            self.next_state(now_time)  # 跳转到下一个状态
             self.get_logger().info('开始静态标定，进入静态过渡状态')
             return
 
@@ -258,8 +258,8 @@ class CalibImu(Node):
             param ang_bias: 静态标定的陀螺仪均值
             """
             ang_mean_positive = [mean - bias for mean, bias in zip(ang_mean, ang_bias)]
-            positive_comp_x = -ang_mean_positive[0] / ang_mean_positive[2]
-            positive_comp_y = -ang_mean_positive[1] / ang_mean_positive[2]
+            positive_comp_x = ang_mean_positive[0] / ang_mean_positive[2]
+            positive_comp_y = ang_mean_positive[1] / ang_mean_positive[2]
             return positive_comp_x, positive_comp_y
 
 
@@ -301,7 +301,7 @@ class CalibImu(Node):
         self.get_logger().info(f'ang_z2x_proj: {ang_z2x_proj}')
         self.get_logger().info(f'ang_z2y_proj: {ang_z2y_proj}')
 
-        self.get_logger().info('=========================')
+        self.get_logger().info('==========================')
 
 def main(args=None):
     rclpy.init(args=args)
@@ -311,6 +311,9 @@ def main(args=None):
     except KeyboardInterrupt:
         node.publish_stop()
         node.get_logger().info('程序被用户中断，停车，按Ctrl+C退出')
+    except ZeroDivisionError as z:
+        node.publish_stop()
+        node.get_logger().info(f'{z}')
     finally:
         node.get_logger().info('程序结束，按Ctrl+C退出')
         node.destroy_node()
